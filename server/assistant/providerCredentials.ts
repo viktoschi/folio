@@ -132,7 +132,7 @@ export async function verifyProviderKeyBody(provider: ShareableProviderId, body:
   if (!hasSecretConfigured()) throw conflict('FOLIO_SECRET is not configured on this server — API keys cannot be stored securely.');
   const input = parseBody(saveAssistantProviderKeyBodySchema, body);
   const verdict = await verifyProviderKey(provider, input.apiKey);
-  if (verdict === 'rejected') throw badRequest(`${PROVIDER_LABELS[provider]} API key was not accepted`);
+  if (verdict === 'rejected') throw badRequest(`The API key was not accepted by ${PROVIDER_LABELS[provider]}`);
   if (verdict === 'unavailable') throw new HttpError(502, `Could not reach ${PROVIDER_LABELS[provider]} to verify the key — try again`);
   return { apiKey: input.apiKey, label: input.label ?? null };
 }
