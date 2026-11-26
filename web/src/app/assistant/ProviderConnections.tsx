@@ -356,6 +356,7 @@ export function ProviderConnections({ providers, space, personalDisabled, encryp
       </div>
       {statusOf(providers, 'minimax') && <ProviderKeyCard provider="minimax" status={statusOf(providers, 'minimax')} space={space} personalDisabled={personalDisabled} encryptionAvailable={encryptionAvailable} />}
       <ProviderKeyCard provider="anthropic" status={statusOf(providers, 'anthropic')} space={space} personalDisabled={personalDisabled} encryptionAvailable={encryptionAvailable} />
+      {statusOf(providers, 'openai') && <ProviderKeyCard provider="openai" status={statusOf(providers, 'openai')} space={space} personalDisabled={personalDisabled} encryptionAvailable={encryptionAvailable} />}
       {statusOf(providers, 'codex') && <CodexCard status={statusOf(providers, 'codex')} personalDisabled={personalDisabled} />}
     </div>
   );

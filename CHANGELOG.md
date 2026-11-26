@@ -4,6 +4,20 @@ Notable changes to Folio. Versions follow [Semantic Versioning](https://semver.o
 
 ## [Unreleased]
 
+### Added
+
+- **Folio AI on any OpenAI-compatible endpoint.** `FOLIO_OPENAI_ENABLED=1`
+  adds a provider that talks the OpenAI `chat/completions` shape, so a model
+  behind vLLM or SGLang, an internal gateway, or api.openai.com itself can
+  answer next to Cursor, Claude and MiniMax. `OPENAI_BASE_URL` names the `/v1`
+  root, `OPENAI_MODELS` lists the ids the endpoint serves (comma-separated;
+  the first one is the default and what `auto` uses), and `OPENAI_API_KEY` is
+  the server-wide fallback key after the personal, space and instance keys.
+  The address is an operator setting only, never part of a stored key, so a
+  key cannot redirect a run. Reasoning fields and `think` tags are shown as
+  thinking, streamed tool calls are supported, and an endpoint that rejects
+  `stream_options` is retried once without it. Adds migration 065.
+
 ## [0.4.5] - 2026-11-09
 
 Folio AI can run on Claude through an Anthropic API key, next to Cursor. Adds

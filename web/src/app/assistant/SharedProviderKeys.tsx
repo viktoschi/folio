@@ -160,6 +160,7 @@ export function SharedProviderKeys({ space }: { space: string | null }) {
   const { t } = useTranslation('app');
   const settings = useQuery({ queryKey: ['assistant', 'settings', space], queryFn: () => api.getAssistantSettings(space) });
   const minimaxListed = settings.data?.providers?.some((provider) => provider.id === 'minimax') ?? false;
+  const openaiListed = settings.data?.providers?.some((provider) => provider.id === 'openai') ?? false;
   return (
     <div className="flex flex-col gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-800">
       <div>
@@ -167,6 +168,7 @@ export function SharedProviderKeys({ space }: { space: string | null }) {
         <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{t(space ? 'assistant.providers.sharedIntroSpace' : 'assistant.providers.sharedIntroInstance')}</p>
       </div>
       {minimaxListed && <ProviderSharedKey provider="minimax" space={space} />}
+      {openaiListed && <ProviderSharedKey provider="openai" space={space} />}
       <ProviderSharedKey provider="anthropic" space={space} />
     </div>
   );

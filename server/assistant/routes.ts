@@ -51,7 +51,7 @@ import * as analytics from './analytics.js';
 import { authorizeAssistantNavigation, requireAssistantSpaceAccess } from './access.js';
 import { cursorRuntimeAvailable, listCursorModels, verifyCursorApiKey } from './cursorRuntime.js';
 import * as sharedKeys from './sharedKeys.js';
-import { isKnownProviderModel, parseAssistantModel, PROVIDER_MODELS, providerModelId } from './models.js';
+import { isKnownProviderModel, parseAssistantModel, providerModelId, providerModels } from './models.js';
 import {
   buildProviderKeyInfo,
   deleteProviderCredential,
@@ -319,7 +319,7 @@ export function registerAssistantRoutes(app: FastifyInstance): void {
     }
     for (const provider of connected) {
       if (provider.id === 'cursor') continue;
-      for (const model of PROVIDER_MODELS[provider.id]) {
+      for (const model of providerModels(provider.id)) {
         items.push({ ...model, id: providerModelId(provider.id, model.id), provider: provider.id });
       }
     }

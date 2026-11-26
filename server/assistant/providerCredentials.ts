@@ -26,7 +26,7 @@ export interface ApplicableCredential {
 /** `:provider` on a route that takes a provider. Unknown is a 404; Cursor has its own key routes. */
 export function parseCredentialProvider(raw: string): AssistantCredentialProviderId {
   // A provider that is switched off (see providerFlags.ts) does not exist for any route.
-  if ((raw === 'minimax' || raw === 'anthropic' || raw === 'codex') && providerEnabled(raw)) return raw;
+  if ((raw === 'minimax' || raw === 'anthropic' || raw === 'codex' || raw === 'openai') && providerEnabled(raw)) return raw;
   if (raw === 'cursor') throw badRequest('Cursor keys have their own routes');
   throw notFound('assistant provider');
 }

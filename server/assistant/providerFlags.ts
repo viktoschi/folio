@@ -1,7 +1,8 @@
 /**
- * Providers the operator of a self-hosted server switches on. Both are off unless their variable is 1 (or true):
+ * Providers the operator of a self-hosted server switches on. All are off unless their variable is 1 (or true):
  *   FOLIO_CODEX_ENABLED=1    Codex through a ChatGPT sign-in (OpenAI has not confirmed this use on a shared server)
  *   FOLIO_MINIMAX_ENABLED=1  MiniMax with an API key
+ *   FOLIO_OPENAI_ENABLED=1   any OpenAI-compatible chat endpoint (OPENAI_BASE_URL, OPENAI_API_KEY)
  * Off means not listed, not routed, no routes, no credential used (even an existing row or environment key) and,
  * for Codex, no child process. Read at call time, so a test can flip it.
  */
@@ -10,6 +11,7 @@ import type { AssistantCredentialProviderId } from '../../shared/contracts.js';
 const FLAG_VARIABLES: Partial<Record<AssistantCredentialProviderId, string>> = {
   codex: 'FOLIO_CODEX_ENABLED',
   minimax: 'FOLIO_MINIMAX_ENABLED',
+  openai: 'FOLIO_OPENAI_ENABLED',
 };
 
 /** Providers without a flag (Anthropic) are always on. */

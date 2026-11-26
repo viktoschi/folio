@@ -1533,12 +1533,18 @@
       "checkOk": "{{provider}} підтвердив ключ.",
       "checkFailed": "{{provider}} не підтвердив ключ. Перевірте його або створіть новий.",
       "checkError": "Не вдалося перевірити ключ.",
-      "names": { "cursor": "Cursor", "anthropic": "Claude (API-ключ)", "minimax": "MiniMax", "codex": "Codex (ChatGPT)" },
+      "names": { "cursor": "Cursor", "anthropic": "Claude (API-ключ)", "minimax": "MiniMax", "codex": "Codex (ChatGPT)", "openai": "Сумісний з OpenAI" },
       "minimax": {
         "name": "MiniMax",
         "keyLabel": "API-ключ MiniMax",
         "keyPlaceholder": "Вставте API-ключ MiniMax",
         "hint": "Ключ перевіряється в MiniMax і зберігається зашифрованим."
+      },
+      "openai": {
+        "name": "Сервер, сумісний з OpenAI",
+        "keyLabel": "API-ключ",
+        "keyPlaceholder": "Вставте API-ключ сервера",
+        "hint": "Будь-який сервер, що говорить чат-API OpenAI, наприклад локальна модель чи внутрішній шлюз. Адресу та список моделей задає адміністратор сервера; ключ перевіряється за цією адресою і зберігається зашифрованим."
       },
       "anthropic": {
         "name": "Claude (API-ключ)",

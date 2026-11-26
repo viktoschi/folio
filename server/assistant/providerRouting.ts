@@ -27,11 +27,12 @@ export type AssistantRoutePlan = Omit<AssistantRoute, 'secret'>;
 const ENV_KEYS: Partial<Record<AssistantCredentialProviderId, string>> = {
   minimax: 'MINIMAX_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY',
+  openai: 'OPENAI_API_KEY',
 };
 /** The order `auto` tries after Cursor. */
-const AUTO_PROVIDER_ORDER: readonly AssistantCredentialProviderId[] = ['anthropic', 'minimax', 'codex'];
+const AUTO_PROVIDER_ORDER: readonly AssistantCredentialProviderId[] = ['anthropic', 'minimax', 'openai', 'codex'];
 /** A public site never gets a personal credential, so Codex is not on this list. */
-const PUBLIC_PROVIDER_ORDER: readonly AssistantCredentialProviderId[] = ['anthropic', 'minimax'];
+const PUBLIC_PROVIDER_ORDER: readonly AssistantCredentialProviderId[] = ['anthropic', 'minimax', 'openai'];
 
 function envKey(provider: AssistantCredentialProviderId): string | null {
   const name = ENV_KEYS[provider];
@@ -153,7 +154,10 @@ export async function planAssistantRoute(
     if (!providerEnabled(provider)) continue;
     // A server without the Codex binary never picks it on its own; a model chosen by name still gets the 503 at run start.
     if (provider === 'codex' && !codexRuntimeAvailable()) continue;
-    const plan = credentialPlan(provider, providerDefaultModel(provider));
+    // A provider without a single model id (OPENAI_MODELS unset) has nothing to run.
+    const defaultModel = providerDefaultModel(provider);
+    if (!defaultModel) continue;
+    const plan = credentialPlan(provider, defaultModel);
     if (plan) return plan;
   }
   // A Cursor key on a server that cannot run Cursor: the caller answers 503, as before other providers existed.
@@ -182,7 +186,7 @@ export async function resolveAssistantRoute(user: { id: string }, space: string 
   return secret ? { ...plan, secret } : null;
 }
 
-/** The route of a public-site run: Cursor as before when it resolves, otherwise space -> instance -> environment for Anthropic and then MiniMax. */
+/** The route of a public-site run: Cursor as before when it resolves, otherwise space -> instance -> environment in PUBLIC_PROVIDER_ORDER. */
 export async function resolvePublicAssistantRoute(user: { id: string }, space: string, modelPreference: string): Promise<AssistantRoute | null> {
   const plan = await planAssistantRoute(user.id, space, modelPreference, { publicSite: true });
   if (!plan) return null;

@@ -2508,7 +2508,7 @@ export interface TableDoc {
 export type AssistantKeySource = 'personal' | 'space' | 'instance' | 'environment' | 'none';
 export type AssistantRunMode = 'ask' | 'agent';
 
-export const ASSISTANT_PROVIDER_IDS = ['cursor', 'anthropic', 'minimax', 'codex'] as const;
+export const ASSISTANT_PROVIDER_IDS = ['cursor', 'anthropic', 'minimax', 'codex', 'openai'] as const;
 export type AssistantProviderId = (typeof ASSISTANT_PROVIDER_IDS)[number];
 /** The providers kept in `assistant_provider_credentials`; Cursor has its own columns and routes. */
 export type AssistantCredentialProviderId = Exclude<AssistantProviderId, 'cursor'>;

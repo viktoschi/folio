@@ -103,6 +103,18 @@ describe('resolveAssistantRoute', () => {
     state.personalKeysAllowed = false;
     expect(await resolveAssistantRoute(user, null, 'codex:default')).toBeNull();
   });
+
+  it('skips an OpenAI-compatible provider that names no model, and uses it once it does', async () => {
+    vi.stubEnv('FOLIO_OPENAI_ENABLED', '1');
+    vi.stubEnv('OPENAI_MODELS', '');
+    state.rows.push({ scope: 'instance', provider: 'openai', label: null });
+    // A key is there, but no id to send: `auto` has nothing to run on this provider.
+    expect(await resolveAssistantRoute(user, 's1', 'auto')).toBeNull();
+
+    vi.stubEnv('OPENAI_MODELS', 'local-model, second-model');
+    expect(await resolveAssistantRoute(user, 's1', 'auto')).toMatchObject({ provider: 'openai', modelId: 'local-model', source: 'instance' });
+    expect(await resolveAssistantRoute(user, 's1', 'openai:second-model')).toMatchObject({ provider: 'openai', modelId: 'second-model' });
+  });
 });
 
 describe('resolvePublicAssistantRoute', () => {

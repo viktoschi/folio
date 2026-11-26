@@ -50,6 +50,9 @@ export const PROVIDER_MODELS: Record<AssistantCredentialProviderId, AssistantMod
   ],
   // `default` passes no model to the CLI, which then picks what the ChatGPT subscription allows; no other id is known to work for every plan.
   codex: [{ id: 'default', label: 'Codex (your ChatGPT plan)', description: 'The model your ChatGPT subscription allows' }],
+  // An OpenAI-compatible endpoint serves its own ids (a local model, a gateway, api.openai.com), so there is no
+  // built-in list: the operator names them in OPENAI_MODELS and envModels() appends them (see providerModels).
+  openai: [],
 };
 
 export const PROVIDER_LABELS: Record<AssistantProviderId, string> = {
@@ -57,15 +60,37 @@ export const PROVIDER_LABELS: Record<AssistantProviderId, string> = {
   anthropic: 'Claude (Anthropic API)',
   minimax: 'MiniMax',
   codex: 'Codex (ChatGPT subscription)',
+  openai: 'OpenAI-compatible API',
 };
 
-/** The first model of a provider is its default. */
-export function providerDefaultModel(provider: AssistantCredentialProviderId): string {
-  return PROVIDER_MODELS[provider][0]!.id;
+/** Providers whose endpoint has its own catalogue: the operator lists the ids, comma-separated. */
+const ENV_MODEL_LIST: Partial<Record<AssistantCredentialProviderId, string>> = {
+  openai: 'OPENAI_MODELS',
+};
+
+function envModels(provider: AssistantCredentialProviderId): AssistantModelCatalogItem[] {
+  const name = ENV_MODEL_LIST[provider];
+  if (!name) return [];
+  const items: AssistantModelCatalogItem[] = [];
+  for (const part of (process.env[name] ?? '').split(',')) {
+    const id = part.trim();
+    if (id && !items.some((item) => item.id === id)) items.push({ id, label: id, description: null });
+  }
+  return items;
+}
+
+/** The models of one provider: the built-in catalogue plus the ids the operator listed for an endpoint with its own. */
+export function providerModels(provider: AssistantCredentialProviderId): AssistantModelCatalogItem[] {
+  return [...PROVIDER_MODELS[provider], ...envModels(provider)];
+}
+
+/** The first model of a provider is its default. Null when the operator listed none and the catalogue has none. */
+export function providerDefaultModel(provider: AssistantCredentialProviderId): string | null {
+  return providerModels(provider)[0]?.id ?? null;
 }
 
 export function isKnownProviderModel(provider: AssistantCredentialProviderId, modelId: string): boolean {
-  return PROVIDER_MODELS[provider].some((model) => model.id === modelId);
+  return providerModels(provider).some((model) => model.id === modelId);
 }
 
 /** The id a model has in settings and on conversations. */
@@ -80,7 +105,7 @@ export type ParsedAssistantModel =
 export function parseAssistantModel(model: string): ParsedAssistantModel {
   const separator = model.indexOf(':');
   const prefix = separator > 0 ? model.slice(0, separator) : '';
-  if (prefix === 'minimax' || prefix === 'anthropic' || prefix === 'codex') return { provider: prefix, modelId: model.slice(separator + 1) };
+  if (prefix === 'minimax' || prefix === 'anthropic' || prefix === 'codex' || prefix === 'openai') return { provider: prefix, modelId: model.slice(separator + 1) };
   return { provider: 'cursor', modelId: model };
 }
 

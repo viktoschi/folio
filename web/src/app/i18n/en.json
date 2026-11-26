@@ -1523,12 +1523,18 @@
       "checkOk": "{{provider}} confirmed the key.",
       "checkFailed": "{{provider}} didn't confirm the key. Check it or create a new one.",
       "checkError": "Couldn't check the key.",
-      "names": { "cursor": "Cursor", "anthropic": "Claude (API key)", "minimax": "MiniMax", "codex": "Codex (ChatGPT)" },
+      "names": { "cursor": "Cursor", "anthropic": "Claude (API key)", "minimax": "MiniMax", "codex": "Codex (ChatGPT)", "openai": "OpenAI-compatible" },
       "minimax": {
         "name": "MiniMax",
         "keyLabel": "MiniMax API key",
         "keyPlaceholder": "Paste a MiniMax API key",
         "hint": "The key is checked with MiniMax and stored encrypted."
+      },
+      "openai": {
+        "name": "OpenAI-compatible endpoint",
+        "keyLabel": "API key",
+        "keyPlaceholder": "Paste the API key of the endpoint",
+        "hint": "Any server that speaks the OpenAI chat API, such as a local model or an internal gateway. The server administrator sets its address and the models it offers; the key is checked against that address and stored encrypted."
       },
       "anthropic": {
         "name": "Claude (API key)",

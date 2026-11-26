@@ -27,6 +27,10 @@ export async function runAssistant(input: RunAssistantInput): Promise<string> {
       const [{ runWithChatModel }, { createAnthropicChatModel }] = await Promise.all([import('./harness.js'), import('./anthropic.js')]);
       return runWithChatModel(input, (seed) => createAnthropicChatModel({ apiKey: route.secret, modelId: route.modelId, runMode: input.runMode, seed }));
     }
+    case 'openai': {
+      const [{ runWithChatModel }, { createOpenAiChatModel }] = await Promise.all([import('./harness.js'), import('./openai.js')]);
+      return runWithChatModel(input, (seed) => createOpenAiChatModel({ apiKey: route.secret, modelId: route.modelId, seed }));
+    }
     case 'codex': {
       assertCodexEnabled();
       const { runCodexAssistant } = await import('./codex.js');
@@ -38,5 +42,6 @@ export async function runAssistant(input: RunAssistantInput): Promise<string> {
 /** Tests a credential with the provider before it is stored. Codex has a login flow instead of a key. */
 export async function verifyProviderKey(provider: Exclude<AssistantCredentialProviderId, 'codex'>, apiKey: string): Promise<ProviderKeyVerdict> {
   if (provider === 'minimax') return (await import('./minimax.js')).verifyMinimaxKey(apiKey);
+  if (provider === 'openai') return (await import('./openai.js')).verifyOpenAiKey(apiKey);
   return (await import('./anthropic.js')).verifyAnthropicKey(apiKey);
 }
