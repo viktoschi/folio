@@ -17,6 +17,20 @@ Notable changes to Folio. Versions follow [Semantic Versioning](https://semver.o
   key cannot redirect a run. Reasoning fields and `think` tags are shown as
   thinking, streamed tool calls are supported, and an endpoint that rejects
   `stream_options` is retried once without it. Adds migration 065.
+- A stdio bridge for the MCP endpoint (`npm run mcp:stdio`, with `FOLIO_URL` and `FOLIO_TOKEN`) for clients that only speak stdio; without a reachable instance it still lists the tools.
+
+### Fixed
+
+- The page tree, the template picker and the template list of a large space no longer load every page's indexed text and search vector into server memory, so a space with tens of thousands of pages stays responsive instead of exhausting the Node heap (reported in #19).
+- Browser Undo keeps working after an agent edits several separate passages of a page through REST/MCP (reported in #18).
+
+### Changed
+
+- **The assistant gets ready when you open it**, so the first answer starts
+  sooner. Opening the panel or switching conversation prepares the agent
+  in the background without sending anything to the model, so it costs no
+  tokens; unused, it is released after five minutes. An OpenAI-compatible
+  endpoint prepares its runtime the same way.
 
 ## [0.4.5] - 2026-11-09
 
